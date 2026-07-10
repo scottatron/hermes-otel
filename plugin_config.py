@@ -23,7 +23,14 @@ from .debug_utils import logger
 
 Scalar = Union[str, int, float, bool]
 
-DEFAULT_CONFIG_PATH = Path.home() / ".hermes" / "plugins" / "hermes_otel" / "config.yaml"
+def _default_config_path() -> Path:
+    env_home = os.getenv("HERMES_HOME", "").strip()
+    if env_home:
+        return Path(env_home) / "plugins" / "hermes_otel" / "config.yaml"
+    return Path.home() / ".hermes" / "plugins" / "hermes_otel" / "config.yaml"
+
+
+DEFAULT_CONFIG_PATH = _default_config_path()
 
 _ENV_PREFIX = "HERMES_OTEL_"
 _TRUE_STRINGS = {"1", "true", "yes", "on"}
@@ -351,7 +358,7 @@ def load_config(
         env:  Reserved for future use; env is read via os.getenv directly so
               existing monkeypatch-based tests keep working.
     """
-    yaml_path = path if path is not None else DEFAULT_CONFIG_PATH
+    yaml_path = path if path is not None else _default_config_path()
     yaml_data = _load_yaml(yaml_path)
 
     values: Dict[str, Any] = {}

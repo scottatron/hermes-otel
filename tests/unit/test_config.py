@@ -1,5 +1,7 @@
 """Tests for plugin_config.py — HermesOtelConfig loader precedence."""
 
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -54,6 +56,30 @@ class TestDefaults:
         cfg = HermesOtelConfig()
         with pytest.raises((AttributeError, TypeError)):
             cfg.enabled = False  # type: ignore[misc]
+
+    def test_default_config_path_uses_hermes_home_when_set(self, monkeypatch, tmp_path):
+        env = dict(os.environ)
+        env["HERMES_HOME"] = str(tmp_path / "hermes")
+        result = subprocess.run(
+            [
+                sys.executable,
+                "-c",
+                (
+                    "import os, sys; from pathlib import Path;"
+                    "sys.path.insert(0, '.') ;"
+                    "from hermes_otel.plugin_config import _default_config_path;"
+                    "print(_default_config_path())"
+                ),
+            ],
+            cwd=str(Path(__file__).resolve().parents[1]),
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        assert Path(result.stdout.strip()) == (
+            tmp_path / "hermes" / "plugins" / "hermes_otel" / "config.yaml"
+        )
 
 
 class TestEnvOverrides:

@@ -34,6 +34,7 @@ def _reset_otel_state(monkeypatch, tmp_path_factory):
 
     fake_path = tmp_path_factory.mktemp("isolated-config") / "nonexistent.yaml"
     monkeypatch.setattr(plugin_config_mod, "DEFAULT_CONFIG_PATH", fake_path)
+    monkeypatch.setattr(plugin_config_mod, "_default_config_path", lambda: fake_path)
 
     def _reset():
         tracer_mod._tracer = None
